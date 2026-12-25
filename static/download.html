@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>下载 FishHub App</title>
+<link rel="icon" href="/static/icons/favicon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(1000px 500px at 50% -10%,#16304f 0%,transparent 60%),#0b1220;
+  color:#e8eefc;
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:40px 20px calc(40px + env(safe-area-inset-bottom));
+}
+.card{
+  width:100%;max-width:420px;background:linear-gradient(180deg,#151f36,#111a2e);
+  border:1px solid #22304d;border-radius:20px;padding:26px 22px;text-align:center;
+  box-shadow:0 16px 50px rgba(0,0,0,.35);
+}
+.logo{width:104px;height:104px;border-radius:26px;margin:0 auto 18px;overflow:hidden;
+  border:1px solid #22304d;box-shadow:0 8px 24px rgba(77,163,255,.18)}
+.logo img{width:100%;height:100%;display:block}
+h1{font-size:22px;margin:0 0 6px;font-weight:700}
+.sub{color:#8b9bb8;font-size:13.5px;margin:0 0 22px}
+.btn{
+  display:block;width:100%;padding:15px;border-radius:14px;text-decoration:none;
+  background:linear-gradient(135deg,#4da3ff,#2b6fd6);color:#fff;font-size:16px;font-weight:700;
+  box-shadow:0 8px 22px rgba(77,163,255,.28);
+}
+.btn:active{transform:scale(.98)}
+.meta{color:#8b9bb8;font-size:12.5px;margin:14px 0 0}
+.steps{text-align:left;margin:22px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{
+  counter-increment:s;position:relative;padding:11px 0 11px 38px;
+  border-bottom:1px dashed rgba(255,255,255,.06);font-size:14px;
+}
+.steps li:last-child{border:0}
+.steps li:before{
+  content:counter(s);position:absolute;left:0;top:10px;width:24px;height:24px;
+  border-radius:50%;background:#1c2a45;color:#7cf3d0;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.warn{
+  margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(255,179,71,.1);
+  border:1px solid rgba(255,179,71,.25);color:#ffcc80;font-size:12.5px;text-align:left;
+}
+.alt{margin-top:20px;font-size:13px;color:#8b9bb8}
+.alt a{color:#4da3ff;text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><img src="/static/icons/icon-512.png" alt="FishHub"></div>
+    <h1>FishHub App</h1>
+    <p class="sub">安卓版 · 直连你的中枢</p>
+    <a class="btn" href="/download/fishhub.apk">⬇️ 下载安装包（.apk）</a>
+    <p class="meta">支持 Android 5.0 及以上</p>
+
+    <ul class="steps">
+      <li>点上面的按钮下载 APK</li>
+      <li>如果提示"禁止安装未知来源应用"，去设置里允许浏览器安装</li>
+      <li>打开安装包，点"安装"</li>
+      <li>打开应用后输入管理员设置的访问密码</li>
+    </ul>
+
+    <div class="warn">
+      ⚠️ 如果手机是纯血鸿蒙或 iOS，装不了 APK。这种情况用浏览器打开下面的网页版，再"添加到主屏幕"，效果一样。
+    </div>
+
+    <p class="alt">网页版：<a href="/">点这里打开</a></p>
+  </div>
+</body>
+</html>

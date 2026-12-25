@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FishHub">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>FishHub</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="icon" href="/static/icons/favicon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b1220;--bg2:#111a2e;--card:#151f36;--line:#22304d;
+  --text:#e8eefc;--dim:#8b9bb8;--acc:#4da3ff;--acc2:#7cf3d0;
+  --warn:#ffb347;--bad:#ff6b6b;--good:#3ddc97;
+  --nav-h:calc(64px + env(safe-area-inset-bottom));
+}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior-y:none}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%,#16304f 0%,transparent 60%),var(--bg);
+  color:var(--text);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:var(--nav-h);
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  position:sticky;top:0;z-index:30;background:rgba(11,18,32,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;align-items:center;gap:9px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.4px}
+header h1 span{color:var(--acc2)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px currentColor;flex:0 0 auto}
+.dot.on{background:var(--good)}
+header .spacer{flex:1}
+header .mini{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+main{padding:12px;max-width:860px;margin:0 auto}
+.page{display:none;padding-bottom:8px}
+.page.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{
+  background:linear-gradient(180deg,var(--card),var(--bg2));
+  border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;
+}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.card h3 .r{margin-left:auto}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.055);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--dim);flex:0 0 auto}
+.row .v{font-weight:600;text-align:right;word-break:break-all;min-width:0}
+.bar{height:8px;border-radius:6px;background:#1d2942;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.metric{margin:11px 0}
+.metric .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.metric .lb b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.msg{border-left:3px solid var(--line);padding:9px 11px;margin:9px 0;border-radius:0 12px 12px 0;background:rgba(255,255,255,.022)}
+.msg.bot{border-left-color:var(--acc)}
+.msg.me{border-left-color:var(--acc2)}
+.msg .t{font-size:11px;color:var(--dim);margin-bottom:3px}
+.msg .c{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.55}
+textarea,input[type=text],input[type=password]{
+  width:100%;background:#0e1729;border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 13px;font:15px/1.5 inherit;outline:none;resize:vertical;
+  -webkit-appearance:none;
+}
+textarea:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(77,163,255,.12)}
+button{
+  background:linear-gradient(135deg,var(--acc),#2b6fd6);color:#fff;border:0;
+  border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:transform .1s;
+}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.5}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+button.danger{background:linear-gradient(135deg,#ff6b6b,#c93a3a)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.chip{background:#16233c;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+.chip:active{background:#1e3054;transform:scale(.96)}
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;
+  background:rgba(11,18,32,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+nav a{
+  flex:1;text-align:center;padding:8px 2px 10px;font-size:10.5px;color:var(--dim);
+  text-decoration:none;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:1px;
+}
+nav a .ic{font-size:19px;line-height:1.15}
+nav a.on{color:var(--acc)}
+nav a.on .ic{transform:translateY(-1px)}
+.empty{color:var(--dim);text-align:center;padding:26px 0;font-size:13px}
+.shot{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#0e1729}
+.diary-item{padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.diary-item:last-child{border:0}
+.diary-item .n{font-size:14.5px}
+.diary-item .s{font-size:12px;color:var(--dim)}
+pre.diary{white-space:pre-wrap;word-break:break-word;font:14px/1.8 inherit;color:var(--text);margin:0}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#1c2a45;color:var(--dim);margin-left:6px}
+.badge.ok{background:rgba(61,220,151,.15);color:var(--good)}
+.badge.run{background:rgba(77,163,255,.15);color:var(--acc)}
+.badge.err{background:rgba(255,107,107,.15);color:var(--bad)}
+.login{max-width:350px;margin:16vh auto;padding:26px 22px;text-align:center}
+.login .logo{width:88px;height:88px;border-radius:22px;margin:0 auto 16px;background:linear-gradient(135deg,#17345c,#0a1020);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:44px}
+.login h2{margin:0 0 6px;font-size:20px}
+.login p{color:var(--dim);font-size:13px;margin:0 0 20px}
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px);transform:translateX(-50%) translateY(20px);
+  background:rgba(30,45,72,.97);border:1px solid var(--line);color:var(--text);
+  padding:11px 18px;border-radius:12px;font-size:14px;z-index:99;opacity:0;pointer-events:none;
+  transition:.22s;max-width:88vw;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.offline-bar{
+  display:none;background:#4a2b12;border-bottom:1px solid #7a4a1a;color:#ffcc80;
+  font-size:12.5px;padding:7px 14px;text-align:center;
+}
+.offline-bar.show{display:block}
+.seg{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.seg span{
+  padding:8px 15px;border-radius:20px;font-size:13.5px;background:#16233c;
+  border:1px solid var(--line);color:var(--dim);white-space:nowrap;cursor:pointer;
+}
+.seg span.on{background:rgba(77,163,255,.16);border-color:var(--acc);color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-num{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--dim);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<div class="offline-bar" id="offlineBar">⚠️ 网络断开，显示的是缓存数据</div>
+
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>FishHub <span>中枢</span></h1>
+  <span class="spacer"></span>
+  <span class="mini" id="clock"></span>
+</header>
+
+<main>
+  <!-- 登录 -->
+  <div id="loginPage" class="login" style="display:none">
+    <div class="logo">🐟</div>
+    <h2>FishHub中枢</h2>
+    <p>输入管理员密码进入</p>
+    <input type="password" id="pwd" placeholder="密码" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter')doLogin()">
+    <div style="height:14px"></div>
+    <button style="width:100%" id="loginBtn" onclick="doLogin()">进入</button>
+  </div>
+
+  <div id="app" style="display:none">
+
+    <!-- ===== 状态 ===== -->
+    <section class="page active" id="p-status">
+      <div class="card">
+        <h3>🐟 设备状态 <span class="badge" id="st-badge">—</span></h3>
+        <div class="row"><span class="k">在线</span><span class="v" id="st-online">—</span></div>
+        <div class="row"><span class="k">主机</span><span class="v" id="st-host">—</span></div>
+        <div class="row"><span class="k">系统</span><span class="v" id="st-os">—</span></div>
+        <div class="row"><span class="k">开机时长</span><span class="v" id="st-uptime">—</span></div>
+        <div class="row"><span class="k">当前前台</span><span class="v" id="st-front">—</span></div>
+        <div class="row"><span class="k">在干嘛</span><span class="v" id="st-doing">—</span></div>
+        <div class="row"><span class="k">最后上报</span><span class="v" id="st-seen">—</span></div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ 资源</h3>
+        <div class="metric"><div class="lb"><span>CPU</span><b id="st-cpu">—</b></div><div class="bar"><i id="bar-cpu" style="width:0"></i></div></div>
+        <div class="metric"><div class="lb"><span>内存</span><b id="st-mem">—</b></div><div class="bar"><i id="bar-mem" style="width:0"></i></div></div>
+        <div class="metric"><div class="lb"><span>C 盘</span><b id="st-disk">—</b></div><div class="bar"><i id="bar-disk" style="width:0"></i></div></div>
+      </div>
+
+      <div class="card">
+        <h3>💗 心情</h3>
+        <div id="emo-box"><div class="empty">暂无数据</div></div>
+      </div>
+
+      <div class="card">
+        <h3>⚡ 快捷</h3>
+        <div class="grid2">
+          <button class="ghost" onclick="quickCmd('截图看看')">📷 截一张</button>
+          <button class="ghost" onclick="quickCmd('你现在在干嘛')">👀 在干嘛</button>
+          <button class="ghost" onclick="quickCmd('读读电脑配置')">💻 看配置</button>
+          <button class="ghost" onclick="quickCmd('休息一下')">😴 让它歇会</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 聊天 ===== -->
+    <section class="page" id="p-chat">
+      <div class="card">
+        <h3>💬 最近消息 <span class="r"><span class="badge" id="msg-count">0</span>
+          <button class="sm ghost" onclick="loadMessages(true)">刷新</button></span></h3>
+        <div id="msg-list"><div class="empty">暂无消息</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 遥控 ===== -->
+    <section class="page" id="p-remote">
+      <div class="card">
+        <h3>🎮 发送指令</h3>
+        <textarea id="cmd-text" rows="2" placeholder="例如：打开记事本 / 搜索示例关键词 / 截图看看"></textarea>
+        <div style="height:10px"></div>
+        <button onclick="sendCmd()" style="width:100%" id="sendBtn">下达指令</button>
+        <div class="chips">
+          <span class="chip" onclick="setCmd('截图看看')">📷 截图</span>
+          <span class="chip" onclick="setCmd('去会话里说句话，随便说点什么')">💬 会话里说话</span>
+          <span class="chip" onclick="setCmd('截取当前屏幕看看')">🖼 发送截图</span>
+          <span class="chip" onclick="setCmd('查看示例站点')">📺 示例站点</span>
+          <span class="chip" onclick="setCmd('运行白名单应用')">🎮 运行应用</span>
+          <span class="chip" onclick="setCmd('打开示例应用')">🎵 示例应用</span>
+          <span class="chip" onclick="setCmd('打开示例社区')">🧵 示例社区</span>
+          <span class="chip" onclick="setCmd('读读电脑配置')">💻 配置</span>
+          <span class="chip" onclick="setCmd('看看屏幕上有什么')">👀 看屏幕</span>
+          <span class="chip" onclick="setCmd('发布一条动态')">🌌 发说说</span>
+          <span class="chip" onclick="setCmd('发条动态')">📮 动态</span>
+          <span class="chip" onclick="setCmd('做个梦')">💤 做个梦</span>
+          <span class="chip" onclick="setCmd('总结一下记录摘要')">📚 记录总结</span>
+          <span class="chip" onclick="setCmd('查看当前会话列表')">👥 会话列表</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 指令记录 <span class="r"><button class="sm ghost" onclick="loadCmds()">刷新</button></span></h3>
+        <div id="cmd-list"><div class="empty">暂无</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 日记 ===== -->
+    <section class="page" id="p-diary">
+      <div class="card">
+        <h3>📔 日记 <span class="r"><button class="sm ghost" onclick="loadDiary()">刷新</button></span></h3>
+        <div id="diary-list"><div class="empty">暂无</div></div>
+      </div>
+      <div class="card" id="diary-view" style="display:none">
+        <h3 id="diary-title"></h3>
+        <pre class="diary" id="diary-text"></pre>
+      </div>
+    </section>
+
+    <!-- ===== 屏幕 ===== -->
+    <section class="page" id="p-shot">
+      <div class="card">
+        <h3>📷 屏幕 <span class="r">
+          <button class="sm ghost" onclick="quickCmd('截图看看')">现在截一张</button>
+          <button class="sm ghost" onclick="loadShots()">刷新</button></span></h3>
+        <div id="shot-list"><div class="empty">暂无截图</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 更多 ===== -->
+    <section class="page" id="p-more">
+      <div class="seg" id="more-seg">
+        <span class="on" data-s="timeline">时间线</span>
+        <span data-s="soul">动态</span>
+        <span data-s="schedule">日程</span>
+        <span data-s="logs">行为日志</span>
+        <span data-s="health">体检</span>
+        <span data-s="settings">设置</span>
+      </div>
+
+      <div id="more-soul" style="display:none">
+        <div class="card">
+          <h3>🌊 动态 <span class="r">
+            <button class="sm ghost" onclick="postFeed()">让它发一条</button>
+            <button class="sm ghost" onclick="loadSoul()">刷新</button></span></h3>
+          <div id="feed-list"><div class="empty">还没有动态</div></div>
+        </div>
+        <div class="card">
+          <h3>💤 做的梦 <span class="r"><button class="sm ghost" onclick="postDream()">做个梦</button></span></h3>
+          <div id="dream-list"><div class="empty">还没做过梦</div></div>
+        </div>
+        <div class="card">
+          <h3>📚 记录摘要 <span class="r"><button class="sm ghost" onclick="postStudy()">总结一下</button></span></h3>
+          <div id="study-list"><div class="empty">还没总结过</div></div>
+        </div>
+      </div>
+
+      <div id="more-timeline">
+        <div class="card">
+          <h3>⏱ 今日时间线 <span class="r"><button class="sm ghost" onclick="loadTimeline()">刷新</button></span></h3>
+          <div id="tl-list"><div class="empty">暂无记录</div></div>
+        </div>
+      </div>
+
+      <div id="more-schedule" style="display:none">
+        <div class="card">
+          <h3>📅 今日日程 <span class="r"><button class="sm ghost" onclick="loadSchedule()">刷新</button></span></h3>
+          <div id="sch-box"><div class="empty">暂无日程</div></div>
+        </div>
+      </div>
+
+      <div id="more-logs" style="display:none">
+        <div class="card">
+          <h3>📝 行为日志 <span class="r"><button class="sm ghost" onclick="loadLogs()">刷新</button></span></h3>
+          <div id="log-list"><div class="empty">暂无记录</div></div>
+        </div>
+      </div>
+
+      <div id="more-health" style="display:none">
+        <div class="card">
+          <h3>🩺 体检报告 <span class="r"><button class="sm ghost" onclick="loadHealth()">重新体检</button></span></h3>
+          <div id="health-box"><div class="empty">点"重新体检"生成</div></div>
+        </div>
+      </div>
+
+      <div id="more-settings" style="display:none">
+        <div class="card">
+          <h3>📲 安卓 App</h3>
+          <a href="/get" style="display:block;text-align:center;padding:13px;border-radius:12px;
+             background:linear-gradient(135deg,#4da3ff,#2b6fd6);color:#fff;font-weight:700;
+             text-decoration:none;font-size:15px">下载安装包（.apk）</a>
+          <div class="muted" style="margin-top:9px;text-align:center">
+            装好后桌面有独立图标，不用每次开浏览器
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>⚙️ 设置</h3>
+          <div class="row"><span class="k">服务器</span><span class="v" id="set-host">—</span></div>
+          <div class="row"><span class="k">版本</span><span class="v">1.0.0</span></div>
+          <div class="row"><span class="k">登录状态</span><span class="v">已登录</span></div>
+        </div>
+        <div class="card">
+          <h3>🔑 改密码</h3>
+          <input type="password" id="newpwd" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+          <div style="height:10px"></div>
+          <button onclick="changePwd()" style="width:100%">保存</button>
+          <div class="muted" style="margin-top:8px">改完需要重新登录</div>
+        </div>
+        <div class="card">
+          <h3>🚪 账号</h3>
+          <button class="danger" onclick="logout()" style="width:100%">退出登录</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<nav id="nav" style="display:none">
+  <a href="#" data-p="status" class="on"><span class="ic">🐟</span>状态</a>
+  <a href="#" data-p="chat"><span class="ic">💬</span>聊天</a>
+  <a href="#" data-p="remote"><span class="ic">🎮</span>遥控</a>
+  <a href="#" data-p="diary"><span class="ic">📔</span>日记</a>
+  <a href="#" data-p="shot"><span class="ic">📷</span>屏幕</a>
+  <a href="#" data-p="more"><span class="ic">⋯</span>更多</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const API = '';
+let TOKEN = localStorage.getItem('fish_token') || '';
+let timer = null, chatTimer = null, loading = {};
+
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg, ms){
+  const t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove('show'), ms||2000);
+}
+function fmtAgo(sec){
+  if(sec == null || sec < 0) return '—';
+  if(sec < 60) return sec + ' 秒前';
+  if(sec < 3600) return Math.floor(sec/60) + ' 分钟前';
+  return Math.floor(sec/3600) + ' 小时前';
+}
+
+async function api(path, opts){
+  opts = opts || {};
+  const sep = path.includes('?') ? '&' : '?';
+  const u = API + path + sep + 't=' + encodeURIComponent(TOKEN);
+  let r;
+  try {
+    r = await fetch(u, {
+      method: opts.method || 'GET',
+      headers: {'Content-Type':'application/json','X-Token':TOKEN},
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    });
+  } catch(e){
+    el('offlineBar').classList.add('show');
+    throw new Error('网络不通');
+  }
+  el('offlineBar').classList.remove('show');
+  if(r.status === 401){ logout(true); throw new Error('登录过期'); }
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ---------- 登录 ---------- */
+async function doLogin(){
+  const pwd = el('pwd').value;
+  if(!pwd){ toast('请输入密码'); return; }
+  const btn = el('loginBtn');
+  btn.disabled = true; btn.textContent = '登录中…';
+  try {
+    const r = await fetch('/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({password: pwd})
+    });
+    const j = await r.json();
+    if(j.ok){
+      TOKEN = j.token;
+      localStorage.setItem('fish_token', TOKEN);
+      boot();
+    } else {
+      toast('密码不对');
+    }
+  } catch(e){
+    toast('连不上服务器');
+  } finally {
+    btn.disabled = false; btn.textContent = '进入';
+  }
+}
+
+function logout(silent){
+  localStorage.removeItem('fish_token');
+  TOKEN = '';
+  if(timer) clearInterval(timer);
+  if(chatTimer) clearInterval(chatTimer);
+  if(silent) toast('登录已过期，请重新登录');
+  el('app').style.display = 'none';
+  el('nav').style.display = 'none';
+  el('loginPage').style.display = 'block';
+}
+
+/* ---------- 启动 ---------- */
+function boot(){
+  el('loginPage').style.display = 'none';
+  el('app').style.display = 'block';
+  el('nav').style.display = 'flex';
+  el('set-host').textContent = location.host || '本机';
+
+  loadStatus(); loadEmotion();
+  if(timer) clearInterval(timer);
+  timer = setInterval(loadStatus, 5000);
+  chatTimer = setInterval(()=>{
+    if(el('p-chat').classList.contains('active')) loadMessages();
+  }, 15000);
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  }
+}
+
+/* ---------- 状态 ---------- */
+async function loadStatus(){
+  try{
+    const j = await api('/api/status');
+    const s = j.status || {};
+    el('dot').className = 'dot' + (s.online ? ' on' : '');
+    el('st-badge').textContent = s.online ? '在线' : '离线';
+    el('st-badge').className = 'badge ' + (s.online ? 'ok' : 'err');
+    el('st-online').textContent = s.online ? '在线 ✅' : '离线 ❌';
+    el('st-host').textContent = s.host || '—';
+    el('st-os').textContent = s.os || '—';
+    el('st-uptime').textContent = s.uptime_h != null ? s.uptime_h + ' 小时' : '—';
+    el('st-front').textContent = s.front_window || '—';
+    el('st-doing').textContent = s.doing || '—';
+    el('st-seen').textContent = s.reported_at || '—';
+    const cpu = Math.max(0, Math.min(100, s.cpu || 0));
+    const mem = Math.max(0, Math.min(100, s.mem || 0));
+    const disk = Math.max(0, Math.min(100, s.disk || 0));
+    el('st-cpu').textContent = cpu + '%'; el('bar-cpu').style.width = cpu + '%';
+    el('st-mem').textContent = (s.mem_used||0) + ' / ' + (s.mem_total||0) + ' GB';
+    el('bar-mem').style.width = mem + '%';
+    el('st-disk').textContent = (s.disk_used||0) + ' / ' + (s.disk_total||0) + ' GB';
+    el('bar-disk').style.width = disk + '%';
+    el('clock').textContent = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ el('dot').className = 'dot'; }
+}
+
+async function loadEmotion(){
+  try{
+    const j = await api('/api/emotion');
+    const e = j.emotion || {};
+    if(!e || !Object.keys(e).length) return;
+    const T = {dopamine:['😊 开心','#4da3ff'], cortisol:['😰 压力','#ff6b6b'],
+               serotonin:['😌 平静','#7cf3d0'], energy:['⚡ 精力','#ffb347']};
+    let h = '';
+    for(const k in T){
+      if(e[k] == null) continue;
+      const v = Math.max(0, Math.min(100, Math.round(e[k])));
+      h += `<div class="metric"><div class="lb"><span>${T[k][0]}</span><b>${v}</b></div>
+            <div class="bar"><i style="width:${v}%;background:${T[k][1]}"></i></div></div>`;
+    }
+    if(e.mood) h += `<div class="row"><span class="k">当前心情</span><span class="v">${esc(e.mood)}</span></div>`;
+    el('emo-box').innerHTML = h || '<div class="empty">暂无数据</div>';
+  }catch(e){}
+}
+
+/* ---------- 消息 ---------- */
+async function loadMessages(manual){
+  if(loading.msg && !manual) return;
+  loading.msg = true;
+  try{
+    const j = await api('/api/msg?limit=200');
+    const ms = j.messages || [];
+    el('msg-count').textContent = ms.length;
+    if(!ms.length){ el('msg-list').innerHTML = '<div class="empty">暂无消息</div>'; return; }
+    el('msg-list').innerHTML = ms.slice().reverse().map(m=>{
+      const isBot = (m.role === 'assistant' || m.sender === 'bot' || m.is_bot);
+      const who = isBot ? '🐟 FishHub Bot' : (m.sender_name || m.sender || '管理员');
+      return `<div class="msg ${isBot?'bot':'me'}"><div class="t">${esc(who)} · ${esc(m.time||'')}</div>
+              <div class="c">${esc(m.content||'')}</div></div>`;
+    }).join('');
+  }catch(e){}
+  finally { loading.msg = false; }
+}
+
+/* ---------- 遥控 ---------- */
+function setCmd(t){ el('cmd-text').value = t; el('cmd-text').focus(); }
+async function quickCmd(t){
+  try{
+    const r = await api('/api/cmd', {method:'POST', body:{cmd:t}});
+    toast('已下达：' + t);
+    setTimeout(()=>{ loadCmds(); loadTimeline(); }, 2500);
+    return r;
+  }catch(e){ toast('发送失败：' + e.message); }
+}
+async function sendCmd(){
+  const cmd = el('cmd-text').value.trim();
+  if(!cmd){ toast('先写点什么'); return; }
+  const btn = el('sendBtn');
+  btn.disabled = true;
+  try{
+    await api('/api/cmd', {method:'POST', body:{cmd}});
+    el('cmd-text').value = '';
+    toast('已下达');
+    loadCmds();
+  }catch(e){ toast('发送失败'); }
+  finally { btn.disabled = false; }
+}
+async function loadCmds(){
+  try{
+    const j = await api('/api/cmd/list');
+    const cs = (j.commands||[]).slice().reverse();
+    if(!cs.length){ el('cmd-list').innerHTML = '<div class="empty">暂无</div>'; return; }
+    el('cmd-list').innerHTML = cs.map(c=>{
+      const cls = c.status==='done'?'ok':(c.status==='running'?'run':(c.status==='error'?'err':''));
+      const label = {pending:'排队', running:'执行中', done:'完成', error:'失败'}[c.status] || c.status;
+      let h = `<div class="msg"><div class="t">${esc(c.created||'')} · ${esc(c.by||'')}
+               <span class="badge ${cls}">${esc(label)}</span></div>
+               <div class="c">${esc(c.cmd)}`;
+      if(c.result) h += `<div class="muted" style="margin-top:5px">↳ ${esc(c.result)}</div>`;
+      h += '</div></div>';
+      return h;
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- 日记 ---------- */
+async function loadDiary(){
+  try{
+    const j = await api('/api/diary');
+    const fs = j.files||[];
+    if(!fs.length){ el('diary-list').innerHTML = '<div class="empty">暂无日记</div>'; return; }
+    el('diary-list').innerHTML = fs.map(f=>{
+      const name = f.name.replace('.txt','');
+      return `<div class="diary-item" onclick="openDiary('${esc(f.name)}')">
+        <span class="n">📔 ${esc(name)}</span>
+        <span class="s">${(f.size/1024).toFixed(1)}KB ›</span></div>`;
+    }).join('');
+  }catch(e){}
+}
+async function openDiary(name){
+  try{
+    const j = await api('/api/diary/get?name=' + encodeURIComponent(name));
+    el('diary-view').style.display = 'block';
+    el('diary-title').textContent = name.replace('.txt','');
+    el('diary-text').textContent = j.text || '(空)';
+    el('diary-view').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){ toast('读取失败'); }
+}
+
+/* ---------- 屏幕 ---------- */
+async function loadShots(){
+  try{
+    const j = await api('/api/shots');
+    const fs = j.files||[];
+    if(!fs.length){ el('shot-list').innerHTML = '<div class="empty">暂无截图（点击发送截图）</div>'; return; }
+    el('shot-list').innerHTML = fs.slice(0,15).map(f=>{
+      return `<div style="margin-bottom:14px">
+        <div class="muted" style="margin-bottom:5px">${esc(f.name)}</div>
+        <img class="shot" loading="lazy" src="${f.url}" onclick="window.open('${f.url}','_blank')"></div>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- 动态 / 梦境 / 学习 ---------- */
+async function loadSoul(){
+  try{
+    const j = await api('/api/kv?key=soul');
+    const s = j.value || {};
+    // 动态
+    const feed = (s.feed || []).slice().reverse();
+    if(!feed.length){
+      el('feed-list').innerHTML = '<div class="empty">还没有动态，点右上角让它发一条</div>';
+    } else {
+      el('feed-list').innerHTML = feed.slice(0,30).map(p=>`
+        <div class="msg bot"><div class="t">🐟 ${esc(p.time||'')} ${p.mood?('· '+esc(p.mood)):''}</div>
+        <div class="c">${esc(p.text||'')}</div></div>`).join('');
+    }
+    // 梦境
+    const dreams = (s.dreams || []).slice().reverse();
+    if(!dreams.length){
+      el('dream-list').innerHTML = '<div class="empty">还没做过梦</div>';
+    } else {
+      el('dream-list').innerHTML = dreams.slice(0,15).map(d=>`
+        <div class="msg" style="border-left-color:#8b7cff"><div class="t">💤 ${esc(d.date||'')}</div>
+        <div class="c">${esc(d.text||'')}</div></div>`).join('');
+    }
+    // 学习
+    const study = (s.study || []).slice().reverse();
+    if(!study.length){
+      el('study-list').innerHTML = '<div class="empty">还没总结过</div>';
+    } else {
+      el('study-list').innerHTML = study.slice(0,15).map(d=>`
+        <div style="margin-bottom:14px">
+          <div class="muted" style="margin-bottom:6px">📅 ${esc(d.date||'')}</div>
+          ${(d.items||[]).map(x=>`<div class="row"><span class="k">·</span>
+            <span class="v" style="font-weight:400;text-align:left">${esc(x)}</span></div>`).join('')}
+        </div>`).join('');
+    }
+  }catch(e){ toast('加载失败'); }
+}
+async function postFeed(){ await quickCmd('发条动态'); toast('让它想想…'); setTimeout(loadSoul, 6000); }
+async function postDream(){ await quickCmd('做个梦'); toast('哄它睡…'); setTimeout(loadSoul, 8000); }
+async function postStudy(){ await quickCmd('总结一下记录摘要'); toast('让它回忆…'); setTimeout(loadSoul, 8000); }
+
+/* ---------- 时间线 ---------- */
+async function loadTimeline(){
+  try{
+    const j = await api('/api/timeline');
+    const ts = j.items||[];
+    if(!ts.length){ el('tl-list').innerHTML = '<div class="empty">暂无记录</div>'; return; }
+    const IC = {command:'🎮', play:'🕹', chat:'💬', agent_start:'🚀', screenshot:'📷'};
+    el('tl-list').innerHTML = ts.slice(0,100).map(t=>{
+      const ic = IC[t.type] || '•';
+      return `<div class="row"><span class="k">${esc((t.time||'').slice(11,16))} ${ic}</span>
+              <span class="v" style="font-weight:400;color:var(--dim)">${esc(t.text||'')}</span></div>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- 日程 ---------- */
+async function loadSchedule(){
+  try{
+    const j = await api('/api/schedule');
+    const s = j.schedule || {};
+    if(!s.plan || !Object.keys(s.plan).length){
+      el('sch-box').innerHTML = '<div class="empty">暂无日程</div>'; return;
+    }
+    const N = {morning:'上午', noon:'中午', evening:'傍晚', night:'深夜'};
+    let h = `<div class="row"><span class="k">日期</span><span class="v">${esc(s.date||'')}</span></div>`;
+    for(const k of ['morning','noon','evening','night']){
+      const arr = s.plan[k] || [];
+      if(!arr.length) continue;
+      h += `<div style="margin-top:12px"><div class="muted" style="margin-bottom:6px">${N[k]||k}</div>
+            <div class="chips">${arr.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
+    }
+    el('sch-box').innerHTML = h;
+  }catch(e){}
+}
+
+/* ---------- 行为日志 ---------- */
+async function loadLogs(){
+  try{
+    const j = await api('/api/log');
+    const ls = j.logs||[];
+    if(!ls.length){ el('log-list').innerHTML = '<div class="empty">暂无记录</div>'; return; }
+    el('log-list').innerHTML = ls.slice(0,120).map(l=>{
+      const ok = l.ok !== false;
+      return `<div class="msg ${ok?'bot':''}" style="border-left-color:${ok?'var(--good)':'var(--bad)'}">
+        <div class="t">${esc(l.time||'')} · ${esc(l.action||'')}</div>
+        <div class="c" style="font-size:13.5px">${esc(l.detail||'')}</div></div>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- 体检 ---------- */
+async function loadHealth(){
+  try{
+    const j = await api('/api/report/health');
+    const r = j.report || {};
+    let verdict = '一切正常';
+    let cls = 'good';
+    if(!r.online){ verdict = '设备离线了'; cls = 'bad'; }
+    else if((r.cpu||0) > 85){ verdict = 'CPU 有点烫'; cls = 'warn'; }
+    else if((r.mem||0) > 88){ verdict = '内存快满了'; cls = 'warn'; }
+    else if((r.disk||0) > 92){ verdict = '磁盘快满了'; cls = 'warn'; }
+    const c = cls === 'good' ? 'var(--good)' : (cls === 'warn' ? 'var(--warn)' : 'var(--bad)');
+    el('health-box').innerHTML = `
+      <div style="text-align:center;padding:8px 0 16px">
+        <div class="big-num" style="color:${c}">${esc(verdict)}</div>
+        <div class="muted">${esc(r.time||'')}</div>
+      </div>
+      <div class="row"><span class="k">在线</span><span class="v">${r.online?'是':'否'}</span></div>
+      <div class="row"><span class="k">主机</span><span class="v">${esc(r.host||'—')}</span></div>
+      <div class="row"><span class="k">开机</span><span class="v">${r.uptime_h||0} 小时</span></div>
+      <div class="row"><span class="k">CPU</span><span class="v">${r.cpu||0}%</span></div>
+      <div class="row"><span class="k">内存</span><span class="v">${r.mem||0}%</span></div>
+      <div class="row"><span class="k">磁盘</span><span class="v">${r.disk||0}%</span></div>
+      <div class="row"><span class="k">心情</span><span class="v">${esc(r.mood||'—')}</span></div>
+      <div class="row"><span class="k">指令总数</span><span class="v">${r.cmd_total||0}（成功 ${r.cmd_done||0} / 失败 ${r.cmd_error||0}）</span></div>
+      <div class="row"><span class="k">行为记录</span><span class="v">${r.log_total||0} 条</span></div>`;
+  }catch(e){ toast('体检失败'); }
+}
+
+/* ---------- 改密码 ---------- */
+async function changePwd(){
+  const p = el('newpwd').value;
+  if(!p || p.length < 6){ toast('至少 6 位'); return; }
+  try{
+    await api('/api/password', {method:'POST', body:{password:p}});
+    toast('改好了，请重新登录');
+    setTimeout(()=>logout(), 1200);
+  }catch(e){ toast('修改失败'); }
+}
+
+/* ---------- 导航 ---------- */
+document.querySelectorAll('nav a').forEach(a=>{
+  a.onclick = e=>{
+    e.preventDefault();
+    document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    a.classList.add('on');
+    el('p-' + a.dataset.p).classList.add('active');
+    const p = a.dataset.p;
+    if(p === 'chat') loadMessages(true);
+    if(p === 'remote') loadCmds();
+    if(p === 'diary') loadDiary();
+    if(p === 'shot') loadShots();
+    if(p === 'status'){ loadStatus(); loadEmotion(); }
+    if(p === 'more') loadTimeline();
+    window.scrollTo(0,0);
+  };
+});
+
+document.querySelectorAll('#more-seg span').forEach(s=>{
+  s.onclick = ()=>{
+    document.querySelectorAll('#more-seg span').forEach(x=>x.classList.remove('on'));
+    s.classList.add('on');
+    ['timeline','soul','schedule','logs','health','settings'].forEach(k=>{
+      el('more-' + k).style.display = (k === s.dataset.s) ? 'block' : 'none';
+    });
+    if(s.dataset.s === 'timeline') loadTimeline();
+    if(s.dataset.s === 'soul') loadSoul();
+    if(s.dataset.s === 'schedule') loadSchedule();
+    if(s.dataset.s === 'logs') loadLogs();
+    if(s.dataset.s === 'health') loadHealth();
+  };
+});
+
+window.addEventListener('online', ()=>el('offlineBar').classList.remove('show'));
+window.addEventListener('offline', ()=>el('offlineBar').classList.add('show'));
+
+/* ---------- 启动 ---------- */
+(function(){
+  const q = new URLSearchParams(location.search);
+  const qt = q.get('t');
+  if(qt){ TOKEN = qt; localStorage.setItem('fish_token', qt); }
+  if(TOKEN){ boot(); } else { el('loginPage').style.display = 'block'; }
+})();
+</script>
+</body>
+</html>
